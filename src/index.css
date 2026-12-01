@@ -143,4 +143,49 @@
     text-transform: uppercase;
     color: hsl(var(--muted-foreground));
   }
+
+  /* Onboarding prologue: full-viewport cover + panel entrance */
+  .story-overlay {
+    min-height: 100dvh;
+  }
+  .story-panel {
+    animation: story-in 0.24s ease-out;
+  }
+  @keyframes story-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Redaction bar: ink-black bar that lifts to reveal the word beneath */
+  .redact {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.15em;
+  }
+  .redact::after {
+    content: "";
+    position: absolute;
+    inset: 0.05em -0.05em;
+    background: hsl(var(--ink));
+    transform-origin: left;
+    transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+  }
+  .redact.revealed::after {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-panel {
+    animation: none;
+  }
+  .redact::after {
+    display: none;
+  }
 }
