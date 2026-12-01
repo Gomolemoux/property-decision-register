@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Mogul Lens — a South African property checker that answers in plain language: good buy, think carefully, or don't buy.">
+<title>Mogul Lens — Property Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1A2E'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23F7F5F0' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23F7F5F0'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   MOGUL LENS — visual system (per spec)
+   Palette: navy #1A1A2E on off-white #F7F5F0
+   Verdicts: green #2E7D32 / amber #F57C00 / red #C62828
+   Body text >= 18px, verdicts >= 24px (32px+ on the big card)
+   Tap targets >= 48px. Line-height >= 1.5. No decorative imagery.
+   ============================================================ */
+:root {
+  --navy: #1A1A2E;
+  --paper: #F7F5F0;
+  --paper-card: #FFFFFF;
+  --green: #2E7D32;
+  --amber: #F57C00;
+  --red: #C62828;
+  --line: #D8D3C8;
+  --focus: #0B5394;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--navy);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+
+/* Every interactive element: visible keyboard focus */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 96px;
+}
+
+/* ---------- App header ---------- */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0 16px;
+  border-bottom: 2px solid var(--navy);
+}
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.brand small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.75;
+  letter-spacing: 0;
+}
+
+/* The expert fast path: always visible, top-right (principle 5) */
+.btn-everything {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2px solid var(--navy);
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn-everything:hover { background: #34344d; }
+.btn-everything kbd {
+  font: inherit;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  padding: 1px 7px;
+  margin-left: 8px;
+}
+
+/* ---------- Demo mode toggle (principle: reviewer tests all states instantly) ---------- */
+.demo-bar {
+  margin: 18px 0 8px;
+  padding: 12px 14px;
+  background: #EFEBE2;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.demo-bar p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--navy);
+  background: var(--paper-card);
+  color: var(--navy);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  background: var(--navy);
+  color: #FFFFFF;
+}
+.chip .dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+
+/* ---------- Screens ---------- */
+.screen[hidden] { display: none; }
+
+/* ---------- Screen 1: Input ---------- */
+.input-screen h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.25;
+  margin: 28px 0 8px;
+}
+.input-screen .sub {
+  font-size: 19px;
+  margin: 0 0 28px;
+  max-width: 52ch;
+  opacity: 0.85;
+}
+.field-block { margin-bottom: 26px; }
+.field-label {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.big-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  font-size: 20px;
+  color: var(--navy);
+  background: var(--paper-card);
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+}
+.big-input::placeholder { color: #6b6b78; }
+
+.kind-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 520px) { .kind-row { grid-template-columns: 1fr; } }
+.kind-btn {
+  min-height: 96px;
+  padding: 14px 10px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--paper-card);
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.kind-btn svg { width: 34px; height: 34px; }
+.kind-btn[aria-pressed="true"] {
+  background: var(--navy);
+  color: #FFFFFF;
+}
+.kind-btn[aria-pressed="true"] svg { stroke: #FFFFFF; }
+
+.location-btn {
+  margin-top: 10px;
+  min-height: 48px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.location-btn:hover { background: #EAE6DC; }
+.location-note { font-size: 15px; margin-top: 8px; min-height: 24px; }
+
+.cta-check {
+  width: 100%;
+  min-height: 64px;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  background: var(--navy);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.cta-check:hover { background: #34344d; }
+
+.analyst-skip {
+  margin-top: 18px;
+  background: none;
+  border: none;
+  padding: 8px 4px;
+  color: var(--focus);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dense-panel {
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.dense-panel h2 { font-size: 18px; margin: 0 0 12px; }
+.dense-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.dense-grid label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.dense-grid input, .dense-grid select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  font-size: 17px;
+  border: 1.5px solid var(--navy);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--navy);
+}
+
+.form-error {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 16px 0;
+  padding: 14px 16px;
+  background: #FDECEA;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  font-size: 18px;
+}
+.form-error strong { color: var(--red); }
+
+/* ---------- Loading (no spinners of doom — plain language progress) ---------- */
+.loading-box {
+  margin: 40px 0;
+  padding: 28px;
+  background: var(--paper-card);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+}
+.loading-box p { font-size: 20px; margin: 0 0 14px; }
+.progress-track {
+  height: 14px;
+  background: #E4DFD4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--navy);
+  transition: width 0.45s ease-out;
+}
+
+/* ---------- Tier 1: Kitchen Table ---------- */
+.verdict-hero {
+  margin-top: 22px;
+  border-radius: 20px;
+  padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
+  text-align: center;
+  min-height: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.verdict-hero.green { background: var(--green); color: #FFFFFF; }
+.verdict-hero.amber { background: var(--amber); color: var(--navy); }
+.verdict-hero.red { background: var(--red); color: #FFFFFF; }
+.verdict-icon { width: 72px; height: 72px; }
+.verdict-word {
+  font-size: clamp(32px, 7vw, 52px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  margin: 0;
+}
+.verdict-sentence {
+  font-size: 20px;
+  max-width: 46ch;
+  margin: 0;
+  line-height: 1.6;
+}
+.confidence-block {
+  width: min(420px, 100%);
+  text-align: left;
+  margin-top: 8px;
+}
+.confidence-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.confidence-track {
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+.verdict-hero.amber .confidence-track { background: rgba(26,26,46,0.15); }
+.confidence-fill {
+  height: 100%;
+  background: currentColor;
+  border-radius: 999px;
+}
+.confidence-qual { font-size: 16px; margin-top: 6px; }
+
+.t1-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 560px) { .t1-actions { grid-template-columns: 1fr 1fr; } }
+.btn-big {
+  min-height: 60px;
+  font-size: 20px;
+  font-weight: 800;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 2px solid var(--navy);
+}
+.btn-big.primary { background: var(--navy); color: #FFFFFF; }
+.btn-big.primary:hover { background: #34344d; }
+.btn-big.secondary { background: transparent; color: var(--navy); }
+.btn-big.secondary:hover { background: #EAE6DC; }
+.demo-badge {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  background: #FFFFFF;
+}
+
+/* ---------- Tier 2: Analyst ---------- */
+.analyst-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--navy);
+}
+.mini-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #FFFFFF;
+}
+.mini-verdict.green { background: var(--green); }
+.mini-verdict.amber { background: var(--amber); color: var(--navy); }
+.mini-verdict.red { background: var(--red); }
+.btn-back-simple {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: var(--paper-card);
+  color: var(--navy);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-back-simple:hover { background: #EAE6DC; }
+.btn-back-simple kbd {
+  font: inherit;
+  background: #EAE6DC;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 6px;
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
+.card {
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.card h2 {
+  font-size: 19px;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.card .plain {
+  font-size: 17px;
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+.score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.score-num {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+}
+.score-max { font-size: 17px; opacity: 0.7; }
+.score-track {
+  height: 10px;
+  background: #E4DFD4;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+.score-fill { height: 100%; background: var(--navy); }
+.card .detail { font-size: 16.5px; margin: 0; }
+.card ul { margin: 0; padding-left: 0; list-style: none; }
+.card li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 16.5px;
+  padding: 8px 0;
+  border-bottom: 1px solid #EFEBE2;
+}
+.card li:last-child { border-bottom: none; }
+.sev {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-top: 2px;
+}
+.sev.caution { background: #FFF3E0; color: #8F5300; border: 1.5px solid var(--amber); }
+.sev.dealbreaker { background: #FDECEA; color: var(--red); border: 1.5px solid var(--red); }
+
+/* The "?" help — <details> is native, keyboard and touch operable, no JS */
+details.help { display: inline-block; margin-top: 10px; }
+details.help summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  list-style: none;
+}
+details.help summary::-webkit-details-marker { display: none; }
+details.help summary::before {
+  content: "?";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+}
+details.help[open] summary { margin-bottom: 8px; }
+details.help .help-body {
+  font-size: 15.5px;
+  padding: 10px 12px;
+  background: #F2EFE8;
+  border-radius: 8px;
+  max-width: 46ch;
+}
+.help-body .tech { display: block; margin-top: 6px; font-size: 14px; opacity: 0.8; }
+
+.t2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ---------- Tier 3: Raw data ---------- */
+.raw-list { display: grid; gap: 12px; margin-top: 20px; }
+.doc-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+  color: var(--navy);
+}
+.doc-card:hover { border-color: var(--navy); }
+.doc-icon { flex-shrink: 0; width: 30px; height: 30px; margin-top: 2px; }
+.doc-name { font-size: 17px; font-weight: 800; display: block; }
+.doc-meta { font-size: 14.5px; opacity: 0.75; display: block; }
+.doc-note { font-size: 15.5px; margin-top: 4px; }
+.doc-changed {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 18px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.toggle-row input { width: 26px; height: 26px; accent-color: var(--navy); }
+
+/* ---------- Print: one-page PDF via the browser ---------- */
+@media print {
+  .app-header, .demo-bar, .t1-actions, .t2-actions, .analyst-header, .screen[hidden] { display: none !important; }
+  body { background: #FFFFFF; font-size: 12pt; }
+  #screen-print { display: block !important; }
+}
+#screen-print { display: none; }
+.print-verdict { font-size: 20pt; font-weight: 800; margin: 0 0 8pt; }
+.print-section { margin: 10pt 0; }
+.print-section h3 { font-size: 12pt; margin: 0 0 4pt; }
+.print-section p, .print-section li { font-size: 11pt; margin: 0 0 4pt; }
+.print-section ul { padding-left: 16pt; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .progress-fill { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      Mogul Lens
+      <small>South African property check, in plain language</small>
+    </div>
+    <!-- Expert fast path: always visible, jumps straight to the analyst view (principle 5) -->
+    <button class="btn-everything" id="btn-everything" type="button">
+      Show me everything <kbd aria-hidden="true">E</kbd>
+      <span class="sr-only"></span>
+    </button>
+  </header>
+
+  <!-- Demo mode: swaps between three mock properties so a reviewer can test
+       GREEN, AMBER and RED instantly. Remove this block when a real backend
+       feeds the tool. -->
+  <div class="demo-bar" id="demo-bar" role="group" aria-label="Demo mode: choose a sample property">
+    <p>Demo mode — try the three sample properties:</p>
+    <div class="demo-chips" id="demo-chips"></div>
+  </div>
+
+  <main id="main">
+
+    <!-- ============ SCREEN 1 — INPUT (shared by all users) ============ -->
+    <section class="screen input-screen" id="screen-input" aria-labelledby="input-heading">
+      <h1 id="input-heading">Check a property before you buy</h1>
+      <p class="sub">Answer three simple questions. We'll tell you — in plain words — if it looks like a good buy, if you should think carefully, or if you should walk away.</p>
+
+      <div class="field-block">
+        <label class="field-label" for="f-where">Where is the property?</label>
+        <input class="big-input" id="f-where" type="text" autocomplete="street-address"
+               placeholder="Street address or erf number, e.g. Erf 2214, Motherwell">
+        <button class="location-btn" id="btn-location" type="button">Use my location</button>
+        <p class="location-note" id="location-note" aria-live="polite"></p>
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="f-price">How much are they asking?</label>
+        <input class="big-input" id="f-price" type="number" min="0" inputmode="numeric"
+               placeholder="Amount in rand, e.g. 650000">
+      </div>
+
+      <div class="field-block">
+        <span class="field-label" id="kind-label">What kind of property?</span>
+        <div class="kind-row" role="group" aria-labelledby="kind-label">
+          <button type="button" class="kind-btn" data-kind="house" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+            House
+          </button>
+          <button type="button" class="kind-btn" data-kind="land" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="14"/><path d="M3 13l6-2 5 3 7-4"/><circle cx="16" cy="8" r="1.5" fill="#1A1A2E"/></svg>
+            Land
+          </button>
+          <button type="button" class="kind-btn" data-kind="business" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="1.8" aria-hidden="true"><path d="M4 9l1-4h14l1 4"/><rect x="5" y="9" width="14" height="11"/><path d="M9 20v-6h6v6"/></svg>
+            Business space
+          </button>
+        </div>
+      </div>
+
+      <div class="form-error" id="form-error" hidden role="alert"></div>
+
+      <button class="cta-check" id="btn-check" type="button">Check this property</button>
+
+      <button class="analyst-skip" id="btn-analyst-skip" type="button" aria-expanded="false" aria-controls="dense-panel">
+        I'm an analyst — skip the hand-holding
+      </button>
+
+      <!-- Dense input form for analysts (optional fields). In production these
+           map directly onto the decision engine's PropertyInput fields. -->
+      <div class="dense-panel" id="dense-panel" hidden>
+        <h2>Analyst fields (all optional)</h2>
+        <div class="dense-grid">
+          <div>
+            <label for="d-zoning">Zoning</label>
+            <select id="d-zoning">
+              <option>Residential 1</option><option>Residential 2</option>
+              <option>Industrial 1</option><option>Agricultural</option><option>Unknown</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-title">Title status</label>
+            <select id="d-title">
+              <option>Full title</option><option>RDP title — restriction lapsed</option>
+              <option>RDP title — 8-yr clause active</option><option>No registered title</option><option>Unknown</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-rooms">Backyard room count</label>
+            <input id="d-rooms" type="number" min="0" max="30" placeholder="0">
+          </div>
+          <div>
+            <label for="d-sez">SEZ proximity override</label>
+            <select id="d-sez">
+              <option>Auto — use reference data</option><option>Operational (verified tenants)</option>
+              <option>Under construction</option><option>Announced, not operating</option>
+              <option>Stalled / delayed</option><option>No SEZ relevance</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading state: plain-language progress, no spinner of doom -->
+      <div class="loading-box" id="loading-box" hidden aria-live="polite">
+        <p id="loading-message">Checking the town's building plans…</p>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2 — TIER 1: THE KITCHEN TABLE ============ -->
+    <section class="screen" id="screen-tier1" aria-labelledby="t1-verdict-word">
+      <div class="verdict-hero" id="verdict-hero">
+        <svg class="verdict-icon" id="verdict-icon" viewBox="0 0 48 48" aria-hidden="true"></svg>
+        <h1 class="verdict-word" id="t1-verdict-word">Good buy</h1>
+        <p class="verdict-sentence" id="t1-verdict-sentence"></p>
+        <div class="confidence-block">
+          <div class="confidence-label">
+            <span>How sure are we?</span>
+            <span id="confidence-pct">0%</span>
+          </div>
+          <div class="confidence-track" role="progressbar" aria-label="How sure we are"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="confidence-bar">
+            <div class="confidence-fill" id="confidence-fill" style="width:0%"></div>
+          </div>
+          <p class="confidence-qual" id="confidence-qual"></p>
+        </div>
+      </div>
+      <div class="t1-actions">
+        <button class="btn-big primary" id="btn-tell-more" type="button">Tell me more</button>
+        <button class="btn-big secondary" id="btn-start-over" type="button">Start over</button>
+      </div>
+      <p style="text-align:center"><span class="demo-badge" id="t1-demo-badge">Demo data</span></p>
+    </section>
+
+    <!-- ============ SCREEN 3 — TIER 2: THE ANALYST VIEW ============ -->
+    <section class="screen" id="screen-tier2" aria-labelledby="t2-heading">
+      <div class="analyst-header">
+        <span class="mini-verdict" id="mini-verdict"></span>
+        <!-- Fixed position, always the same spot: back to Tier 1 in one tap -->
+        <button class="btn-back-simple" id="btn-back-simple" type="button">
+          Back to simple view <kbd aria-hidden="true">E</kbd>
+        </button>
+      </div>
+      <h2 id="t2-heading" style="font-size:24px;margin:20px 0 0;">The full picture</h2>
+      <div class="cards" id="t2-cards"></div>
+      <div class="t2-actions">
+        <button class="btn-big primary" id="btn-raw" type="button">Show me the raw data</button>
+        <button class="btn-big secondary" id="btn-pdf" type="button">Download this as a one-page PDF</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 4 — TIER 3: THE RAW DATA ============ -->
+    <section class="screen" id="screen-tier3" aria-labelledby="t3-heading">
+      <div class="analyst-header">
+        <span class="mini-verdict" id="mini-verdict-3"></span>
+        <button class="btn-back-simple" id="btn-back-analyst" type="button">
+          Back to the full picture
+        </button>
+      </div>
+      <h2 id="t3-heading" style="font-size:24px;margin:20px 0 0;">Every document we looked at</h2>
+      <p style="font-size:16px;margin:4px 0 0;">These are the sources behind the verdict. Tap any card to see what it told us.</p>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggle-changed">
+        Show only the sources that changed the verdict
+      </label>
+      <div class="raw-list" id="raw-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Print-only one-page summary (for the PDF download) -->
+  <section id="screen-print" aria-hidden="true">
+    <p class="print-verdict" id="print-verdict"></p>
+    <p id="print-sentence"></p>
+    <div id="print-body"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   MOCK DATA — three sample properties, one per verdict state.
+   In production this object is replaced by the API response:
+     GET /api/v1/analyse?erf=...&price=...
+   which proxies the decision engine (deeds, valuation roll,
+   MSDF, SEZ reference data). Every field below mirrors the
+   engine's EngineReport shape so the swap is mechanical.
+   ============================================================ */
+const MOCK_PROPERTIES = [
+  {
+    id: "coega",
+    demoLabel: "House near Coega factories",
+    verdict: "green",
+    verdictWord: "Good buy",
+    verdictIcon: "check",
+    plainSentence: "This looks like a good buy because the Coega factories nearby are hiring workers, and this house can earn money every month from three backyard rooms.",
+    confidence: 78,
+    confidenceQual: "Fairly sure",
+    addressEcho: "Erf 2214, Motherwell, Nelson Mandela Bay",
+    kind: "house",
+    systemPosition: { score: 8, detail: "The area sits inside real, working plans — the Coega zone is operating and the bus route improvement is already budgeted, not just promised." },
+    moneyGap: { score: 7, detail: "Formal agents would price this like a normal house at about R620,000. The three backyard rooms can bring in about R8,700 a month — cash logic says it is worth more than the asking price." },
+    townPlanning: { detail: "The metro's building plan (MSDF) names Motherwell as a growth area, and a catalytic housing project is gazetted two streets away. Plans like this usually lift an area over 2–4 years." },
+    redFlags: [
+      { severity: "caution", text: "People already live there — the law (PIE) protects them, so getting them out can take months." },
+      { severity: "caution", text: "The backyard rooms may not be on the town's approved building plan yet — check before you pay." }
+    ],
+    rationale: "The cash from the rooms repays the price in under 6 years, the town's plans point at this area, and the person most likely to buy it from you later is a cash buyer who cares about room income — so the price, the plans and the people all tell the same story.",
+    changeMind: [
+      "A big tenant leaving the Coega zone — the jobs that feed the rooms would shrink.",
+      "The town refusing to approve the backyard rooms on the building plan."
+    ],
+    sources: [
+      { name: "Municipal valuation roll extract", date: "12 Nov 2026", note: "The town values it at R540,000 — close to the asking price, so no hidden gap.", changed: false },
+      { name: "MSDF growth-area map, page 34", date: "10 Nov 2026", note: "Motherwell is named as a growth area — this is why the area score is high.", changed: true },
+      { name: "Coega SEZ tenant bulletin", date: "8 Nov 2026", note: "Confirmed the zone is operating with real tenants, not just promised.", changed: true },
+      { name: "Deeds transfer history", date: "8 Nov 2026", note: "Last sold in 2019 for R310,000 — growth looks steady, not flipped.", changed: false }
+    ]
+  },
+  {
+    id: "jhb-flat",
+    demoLabel: "Inner-city flat, Johannesburg",
+    verdict: "amber",
+    verdictWord: "Think carefully",
+    verdictIcon: "warn",
+    plainSentence: "Think carefully. The price is high for what the flat can earn, and the city is fixing things slowly in this area — it is not clearly bad, but it is not clearly good either.",
+    confidence: 58,
+    confidenceQual: "Not sure — check the details",
+    addressEcho: "Unit 14, 88 Claim Street, Hillbrow, Johannesburg",
+    kind: "business",
+    systemPosition: { score: 5, detail: "The area is in the city's plans, but the city carries them out unevenly — some streets improve, some wait." },
+    moneyGap: { score: 4, detail: "Rent would be about R7,500 a month. At that rate the flat takes over 13 years to repay its price — the price assumes a richer future buyer than the rent can prove." },
+    townPlanning: { detail: "The city names the area in its development policy, but few projects there have finished on time. Treat the promise as a maybe, not a fact." },
+    redFlags: [
+      { severity: "caution", text: "The building's body corporate has unpaid municipal bills — ask for the figures before you sign." },
+      { severity: "caution", text: "A tenant lives there now — removing them is protected by law and takes time." }
+    ],
+    rationale: "The rent does not justify the price, the city's plans are real but slow, and the next buyer will likely be another investor who will ask the same hard questions you are asking now — so the margin for error is thin.",
+    changeMind: [
+      "A price cut of about 15% — then the rent would cover the cost properly.",
+      "The city finishing the announced Claim Street upgrade — that would make the promise real."
+    ],
+    sources: [
+      { name: "Municipal valuation roll extract", date: "11 Nov 2026", note: "The town values it 30% below the asking price — a warning sign.", changed: true },
+      { name: "City development policy extract", date: "9 Nov 2026", note: "The area is named, but delivery is slow — that is why the score is middling.", changed: true },
+      { name: "Deeds transfer history", date: "9 Nov 2026", note: "Normal transfer pattern, no flip.", changed: false },
+      { name: "Rental listing survey (12 listings)", date: "7 Nov 2026", note: "Confirmed the R7,500/month rent estimate.", changed: true }
+    ]
+  },
+  {
+    id: "musina",
+    demoLabel: "House near promised Musina zone",
+    verdict: "red",
+    verdictWord: "Don't buy",
+    verdictIcon: "cross",
+    plainSentence: "Don't buy this one. The big factory zone that was promised nearby has been delayed for years, and the house's papers have a legal restriction that can cancel the sale.",
+    confidence: 71,
+    confidenceQual: "Fairly sure",
+    addressEcho: "Erf 312, Musina Ext 4, Limpopo",
+    kind: "house",
+    systemPosition: { score: 2, detail: "The promised factory zone is stalled — years of announcements, almost nothing built. A promise is not a plan." },
+    moneyGap: { score: 1, detail: "The one backyard room earns about R2,200 a month. At that rate the house needs over 50 years to repay its price — the price has lost touch with what the house can earn." },
+    townPlanning: { detail: "The zone exists on paper only. The municipality's own finances are under stress, so plans move slowly here." },
+    redFlags: [
+      { severity: "dealbreaker", text: "The title deed has an RDP restriction — selling within 8 years of the first transfer can be cancelled by law. This alone can undo the deal." },
+      { severity: "caution", text: "The town is in financial trouble — getting the rates papers needed to transfer can take months." }
+    ],
+    rationale: "The price speaks to a buyer who does not exist here: rents are tiny, the promised jobs never arrived, and the legal papers carry a clause that can cancel the sale. The price, the plans and the paperwork all point the same way — away.",
+    changeMind: [
+      "A real tenant signing at the Musina-Makhado zone — turning the promise into jobs.",
+      "The 8-year RDP restriction lapsing, making the papers clean.",
+      "A much lower price — under about R400,000 the small rent starts to make sense."
+    ],
+    sources: [
+      { name: "Musina-Makhado SEZ status report", date: "10 Nov 2026", note: "Designated but stalled — this is why the area score is very low.", changed: true },
+      { name: "Title deed extract", date: "10 Nov 2026", note: "Found the RDP restriction — this is the dealbreaker.", changed: true },
+      { name: "Municipal valuation roll extract", date: "9 Nov 2026", note: "The town values it at less than half the asking price.", changed: true },
+      { name: "Backyard rental band reference", date: "7 Nov 2026", note: "R2,200/month is a fair local room rent — confirms the income estimate.", changed: false }
+    ]
+  }
+];
+
+/* ============================================================
+   STATE + navigation. Three tiers, user always controls the pace.
+   No modals anywhere (nothing here is irreversible).
+   ============================================================ */
+let activeProperty = MOCK_PROPERTIES[0];
+let currentScreen = "input";   // input | tier1 | tier2 | tier3
+let resultReady = false;       // becomes true once a check has run
+let kindChoice = "house";
+
+const $ = (id) => document.getElementById(id);
+const screens = {
+  input: $("screen-input"),
+  tier1: $("screen-tier1"),
+  tier2: $("screen-tier2"),
+  tier3: $("screen-tier3")
+};
+
+function showScreen(name) {
+  for (const key of Object.keys(screens)) screens[key].hidden = key !== name;
+  currentScreen = name;
+  // Move focus to the new screen's heading so screen-reader users aren't stranded
+  const target = screens[name].querySelector("h1, h2");
+  if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: false }); }
+}
+
+/* ---------- Demo chips ---------- */
+const demoChips = $("demo-chips");
+const chipDotColor = { green: "#2E7D32", amber: "#F57C00", red: "#C62828" };
+MOCK_PROPERTIES.forEach((prop, idx) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.setAttribute("aria-pressed", String(idx === 0));
+  b.innerHTML = '<span class="dot" style="background:' + chipDotColor[prop.verdict] + '" aria-hidden="true"></span>' + prop.demoLabel;
+  b.addEventListener("click", () => {
+    activeProperty = prop;
+    demoChips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    if (resultReady) renderResult(); // keep the visible result in sync with the chosen sample
+  });
+  demoChips.appendChild(b);
+});
+
+/* ---------- "What kind of property?" picture buttons ---------- */
+document.querySelectorAll(".kind-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    kindChoice = btn.dataset.kind;
+    document.querySelectorAll(".kind-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", "true");
+  });
+});
+
+/* ---------- Use my location ----------
+   Real integration note: pair navigator.geolocation with a reverse-geocode
+   call (GET /api/v1/reverse-geocode?lat=..&lon=..) to suggest the nearest
+   municipality — never auto-fill the erf, the user confirms it. */
+$("btn-location").addEventListener("click", () => {
+  const note = $("location-note");
+  if (!("geolocation" in navigator)) {
+    note.textContent = "This device can't share its location. Type the street name or town instead — that works just as well.";
+    return;
+  }
+  note.textContent = "Asking your device where you are…";
+  navigator.geolocation.getCurrentPosition(
+    () => { note.textContent = "We found your approximate area. Please still type the street or erf number — the map pin alone isn't exact enough for a property check."; },
+    () => { note.textContent = "We couldn't get your location. Type the street name or town instead — that works just as well."; },
+    { timeout: 8000 }
+  );
+});
+
+/* ---------- Analyst skip link: reveals the dense form, no navigation ---------- */
+$("btn-analyst-skip").addEventListener("click", () => {
+  const panel = $("dense-panel");
+  const btn = $("btn-analyst-skip");
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  btn.setAttribute("aria-expanded", String(opening));
+  btn.textContent = opening ? "Hide the analyst fields" : "I'm an analyst — skip the hand-holding";
+});
+
+/* ---------- Check this property: validate, then plain-language loading ---------- */
+const LOAD_STEPS = [
+  "Checking the town's building plans…",
+  "Looking at what nearby places sold for…",
+  "Counting what the backyard rooms could earn…",
+  "Checking the papers for restrictions…"
+];
+
+$("btn-check").addEventListener("click", () => {
+  const where = $("f-where").value.trim();
+  const price = $("f-price").value.trim();
+  const err = $("form-error");
+  if (!where) {
+    err.hidden = false;
+    err.innerHTML = "<span aria-hidden='true'>✕</span><span><strong>We need to know where the property is.</strong> Try typing the street name or the erf number — even just the suburb helps.</span>";
+    $("f-where").focus();
+    return;
+  }
+  if (!price || Number(price) <= 0) {
+    err.hidden = false;
+    err.innerHTML = "<span aria-hidden='true'>✕</span><span><strong>We need the asking price.</strong> Type the amount in rand — the number on the sale advert is fine.</span>";
+    $("f-price").focus();
+    return;
+  }
+  err.hidden = true;
+  runLoadingSequence();
+});
+
+function runLoadingSequence() {
+  const box = $("loading-box");
+  const msg = $("loading-message");
+  const fill = $("progress-fill");
+  box.hidden = false;
+  $("btn-check").disabled = true;
+  let step = 0;
+  msg.textContent = LOAD_STEPS[0];
+  fill.style.width = "15%";
+  // Plain-language progress while the (mock) lookup runs. In production this
+  // polls GET /api/v1/analyse/:jobId and shows the same human messages.
+  const timer = setInterval(() => {
+    step += 1;
+    if (step < LOAD_STEPS.length) {
+      msg.textContent = LOAD_STEPS[step];
+      fill.style.width = String(15 + step * 25) + "%";
+    } else {
+      clearInterval(timer);
+      fill.style.width = "100%";
+      box.hidden = true;
+      $("btn-check").disabled = false;
+      resultReady = true;
+      renderResult();
+      showScreen("tier1");
+    }
+  }, 550);
+}
+
+/* ---------- Rendering: verdict icon + colours ---------- */
+const VERDICT_META = {
+  green: { cls: "green", word: "Good buy", icon: '<circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 24l7 7 13-15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' },
+  amber: { cls: "amber", word: "Think carefully", icon: '<circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 13v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="35" r="2.5" fill="currentColor"/>' },
+  red:   { cls: "red",   word: "Don't buy", icon: '<circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 15l18 18M33 15L15 33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' }
+};
+
+function renderResult() {
+  const p = activeProperty;
+  const meta = VERDICT_META[p.verdict];
+
+  // --- Tier 1 ---
+  const hero = $("verdict-hero");
+  hero.className = "verdict-hero " + meta.cls;
+  $("verdict-icon").innerHTML = meta.icon;
+  $("t1-verdict-word").textContent = meta.word;
+  $("t1-verdict-sentence").textContent = p.plainSentence;
+  $("confidence-pct").textContent = p.confidence + "%";
+  $("confidence-fill").style.width = p.confidence + "%";
+  $("confidence-bar").setAttribute("aria-valuenow", String(p.confidence));
+  $("confidence-qual").textContent = p.confidenceQual;
+  $("t1-demo-badge").textContent = "Demo data · " + p.addressEcho;
+
+  // --- Tier 2 mini verdicts ---
+  for (const id of ["mini-verdict", "mini-verdict-3"]) {
+    const el = $(id);
+    el.className = "mini-verdict " + meta.cls;
+    el.textContent = meta.word;
+  }
+
+  renderTier2(p);
+  renderTier3(p);
+  renderPrint(p);
+}
+
+/* ---------- Tier 2: six cards, single scroll, no accordions ---------- */
+function helpHTML(plain, tech) {
+  // Every number gets a "?" with a one-sentence plain definition and the
+  // technical term beneath it (interaction rule).
+  return '<details class="help"><summary>What does this mean?</summary>' +
+    '<div class="help-body">' + plain + '<span class="tech">(Technical term: ' + tech + ")</span></div></details>";
+}
+
+function scoreCard(title, plain, score, detail, helpPlain, helpTech) {
+  return '<article class="card"><h2>' + title + "</h2>" +
+    '<p class="plain">' + plain + "</p>" +
+    '<div class="score-row"><span class="score-num">' + score + '</span><span class="score-max">out of 10</span></div>' +
+    '<div class="score-track"><div class="score-fill" style="width:' + score * 10 + '%"></div></div>' +
+    '<p class="detail">' + detail + "</p>" + helpHTML(helpPlain, helpTech) + "</article>";
+}
+
+function renderTier2(p) {
+  const flags = p.redFlags.map((f) =>
+    '<li><span class="sev ' + f.severity + '">' + (f.severity === "dealbreaker" ? "Dealbreaker" : "Caution") + "</span><span>" + f.text + "</span></li>"
+  ).join("");
+  const changes = p.changeMind.map((c) => "<li><span aria-hidden='true'>→</span><span>" + c + "</span></li>").join("");
+
+  $("t2-cards").innerHTML =
+    scoreCard("1 · Where it sits in the system",
+      "Is the area itself moving in the right direction?",
+      p.systemPosition.score, p.systemPosition.detail,
+      "This score shows if the area is growing — jobs, roads, plans. Higher is better.",
+      "System Position Score") +
+    scoreCard("2 · The money gap",
+      "Does the price match what the place can actually earn?",
+      p.moneyGap.score, p.moneyGap.detail,
+      "This score shows the gap between the formal price and the real money the property can make. A big gap in your favour means opportunity.",
+      "Formal–Informal Arbitrage Score") +
+    '<article class="card"><h2>3 · What the town is planning</h2>' +
+      '<p class="plain">Roads, projects and zones the municipality has promised or started.</p>' +
+      '<p class="detail">' + p.townPlanning.detail + "</p>" +
+      helpHTML("Towns publish building plans. If your street is in them, the area often improves over the next few years.", "Municipal Intent Signal (MSDF / SPLUMA)") + "</article>" +
+    '<article class="card"><h2>4 · Things to watch out for</h2>' +
+      '<p class="plain">Problems that could slow the deal — or cancel it.</p>' +
+      "<ul>" + flags + "</ul>" +
+      helpHTML("Caution means check it before you pay. Dealbreaker means it can undo the whole sale.", "Red Flag Register") + "</article>" +
+    '<article class="card"><h2>5 · Why we said what we said</h2>' +
+      '<p class="plain">The whole reasoning, in one paragraph.</p>' +
+      '<p class="detail">' + p.rationale + "</p>" +
+      helpHTML("We combine the money, the town's plans and who the next buyer will be — not just one number.", "Systems rationale") + "</article>" +
+    '<article class="card"><h2>6 · What would change our mind</h2>' +
+      '<p class="plain">The specific events that would flip this verdict.</p>' +
+      "<ul>" + changes + "</ul>" +
+      helpHTML("If one of these happens, run the check again — the answer may change.", "Verdict triggers") + "</article>";
+}
+
+/* ---------- Tier 3: raw data, file-manager style ---------- */
+function renderTier3(p, changedOnly) {
+  const list = $("raw-list");
+  const docs = changedOnly ? p.sources.filter((s) => s.changed) : p.sources;
+  list.innerHTML = docs.map((s) =>
+    '<button type="button" class="doc-card" aria-label="' + s.name + " — " + s.note.replace(/"/g, "&quot;") + '">' +
+      '<svg class="doc-icon" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="1.6" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/></svg>' +
+      '<span><span class="doc-name">' + s.name + '</span>' +
+      '<span class="doc-meta">Retrieved ' + s.date + "</span>" +
+      '<span class="doc-note" style="display:block">' + s.note + "</span></span>" +
+      (s.changed ? '<span class="doc-changed">Changed the verdict</span>' : "") +
+    "</button>"
+  ).join("");
+  if (docs.length === 0) list.innerHTML = "<p>No sources matched that filter.</p>";
+}
+
+$("toggle-changed").addEventListener("change", (e) => renderTier3(activeProperty, e.target.checked));
+
+/* ---------- Print view ---------- */
+function renderPrint(p) {
+  const meta = VERDICT_META[p.verdict];
+  $("print-verdict").textContent = "Mogul Lens verdict: " + meta.word + " (" + p.confidence + "% sure)";
+  $("print-sentence").textContent = p.plainSentence;
+  $("print-body").innerHTML =
+    '<div class="print-section"><h3>' + p.addressEcho + "</h3></div>" +
+    '<div class="print-section"><h3>Where it sits</h3><p>' + p.systemPosition.detail + "</p></div>" +
+    '<div class="print-section"><h3>The money gap</h3><p>' + p.moneyGap.detail + "</p></div>" +
+    '<div class="print-section"><h3>Things to watch out for</h3><ul>' +
+      p.redFlags.map((f) => "<li>" + f.text + "</li>").join("") + "</ul></div>" +
+    '<div class="print-section"><h3>Why we said what we said</h3><p>' + p.rationale + "</p></div>" +
+    '<div class="print-section"><h3>What would change our mind</h3><ul>' +
+      p.changeMind.map((c) => "<li>" + c + "</li>").join("") + "</ul></div>";
+}
+
+/* ---------- Navigation buttons ---------- */
+$("btn-tell-more").addEventListener("click", () => showScreen("tier2"));
+$("btn-start-over").addEventListener("click", () => { showScreen("input"); $("f-where").focus(); });
+$("btn-back-simple").addEventListener("click", () => showScreen("tier1"));
+$("btn-raw").addEventListener("click", () => showScreen("tier3"));
+$("btn-back-analyst").addEventListener("click", () => showScreen("tier2"));
+$("btn-pdf").addEventListener("click", () => window.print());
+
+/* Expert fast path: straight to Tier 2. If no check has run yet, run the
+   active demo property through the engine instantly (no loading theatrics). */
+$("btn-everything").addEventListener("click", () => {
+  if (!resultReady) { resultReady = true; renderResult(); }
+  showScreen("tier2");
+});
+
+/* ---------- Keyboard shortcuts ----------
+   E toggles Tier 1 <-> Tier 2. D opens Tier 3. Shortcuts never fire while
+   the user is typing in a field. */
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  const key = e.key.toLowerCase();
+  if (key === "e" && resultReady) {
+    if (currentScreen === "tier1" || currentScreen === "tier3") showScreen("tier2");
+    else if (currentScreen === "tier2") showScreen("tier1");
+  }
+  if (key === "d" && resultReady) showScreen("tier3");
+});
+
+// Initial state: only Tier 1's upstream (the input screen) is visible.
+showScreen("input");
+</script>
+</body>
+</html>
